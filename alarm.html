@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alarm Bunny 🐰💗</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:'Comic Sans MS','Poppins',sans-serif;
+  background: linear-gradient(135deg,#f8cdda,#e8f3e1,#f3e9dc);
+  min-height:100vh;
+  margin:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.box{
+  background:#fffaf5;
+  padding:24px;
+  border-radius:26px;
+  width:100%;
+  max-width:360px;
+  text-align:center;
+  box-shadow:0 12px 25px rgba(0,0,0,.18);
+}
+.bunny{font-size:64px}
+h1{color:#d48c9a}
+input,button{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border-radius:18px;
+  border:none;
+  font-size:16px;
+}
+input{background:#f3e9dc}
+button{background:#b7d3b0}
+.stop{background:#f4a7a1;display:none}
+.status{margin-top:12px;color:#7a7a7a;font-size:14px}
+</style>
+</head>
+
+<body>
+<div class="box">
+  <div class="bunny">🐰</div>
+  <h1>Alarm Bunny</h1>
+
+  <input type="time" id="alarmTime">
+  <button onclick="setAlarm()">Aktifkan Alarm</button>
+  <button class="stop" id="stopBtn" onclick="stopAlarm()">Matikan Alarm</button>
+
+  <div class="status" id="status">Belum ada alarm</div>
+</div>
+
+<script>
+let alarmTime = null;
+let alarmActive = false;
+let audioReady = false;
+
+// suara lembut & enak
+const alarmSound = new Audio(
+  "https://cdn.pixabay.com/download/audio/2022/03/15/audio_7c3cbe9c2a.mp3"
+);
+alarmSound.loop = true;
+
+// WAJIB: unlock audio saat klik
+function unlockAudio(){
+  if(audioReady) return;
+  alarmSound.play().then(()=>{
+    alarmSound.pause();
+    alarmSound.currentTime = 0;
+    audioReady = true;
+  }).catch(()=>{});
+}
+
+function setAlarm(){
+  unlockAudio();
+
+  const time = document.getElementById("alarmTime").value;
+  if(!time){
+    alert("Pilih jam dulu ya bestie 💗");
+    return;
+  }
+
+  alarmTime = time;
+  alarmActive = true;
+  document.getElementById("status").innerText =
+    "Alarm aktif jam " + time + " ⏰";
+}
+
+setInterval(()=>{
+  if(!alarmActive) return;
+
+  const now = new Date();
+  const current =
+    String(now.getHours()).padStart(2,'0') + ":" +
+    String(now.getMinutes()).padStart(2,'0');
+
+  if(current === alarmTime){
+    alarmActive = false;
+    alarmSound.play();
+    if(navigator.vibrate){
+      navigator.vibrate([400,200,400,200,400]);
+    }
+    document.getElementById("stopBtn").style.display="block";
+    document.getElementById("status").innerText="🐰 Alarm berbunyi!";
+  }
+},1000);
+
+function stopAlarm(){
+  alarmSound.pause();
+  alarmSound.currentTime = 0;
+  document.getElementById("stopBtn").style.display="none";
+  document.getElementById("status").innerText="Alarm dimatikan ✔️";
+}
+</script>
+</body>
+</html>
